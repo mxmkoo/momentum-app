@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOMENTUM</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:24px 18px 100px;
+ background:#10151d;
+ color:#fff;
+ font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px}
+.pro{color:#65dfa7;font-size:11px;font-weight:bold}
+h1{font-size:29px;margin:35px 0 7px}
+.sub{color:#8995a5;font-size:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:25px 0}
+.card{background:#1b2532;padding:18px;border-radius:18px}
+.number{font-size:29px;font-weight:800;margin:8px 0}
+.muted{color:#8995a5;font-size:12px}
+h2{font-size:19px;margin-top:30px}
+.goal{background:#1b2532;padding:17px;border-radius:15px;margin-top:10px}
+.goal span{color:#65dfa7;float:right}
+.task{background:linear-gradient(135deg,#203e36,#1b2532);padding:20px;border-radius:18px;margin-top:15px}
+button{border:0;border-radius:12px;padding:13px;background:#65dfa7;color:#102019;font-weight:bold;width:100%;margin-top:15px;font-size:15px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#171e28;display:flex;justify-content:space-around;padding:17px 5px}
+nav button{background:none;color:#8995a5;width:auto;margin:0;padding:5px}
+nav button.active{color:#65dfa7}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="logo">MOMENTUM</div>
+ <div class="pro">✦ PREMIUM</div>
+</header>
+
+<h1>Твой день. Твои цели.</h1>
+<div class="sub">Каждый день — шаг вперёд.</div>
+
+<div class="stats">
+ <div class="card">
+  <div class="muted">🔥 ТВОЯ СЕРИЯ</div>
+  <div class="number" id="streak">0 дней</div>
+  <div class="muted">Продолжай в том же духе</div>
+ </div>
+ <div class="card">
+  <div class="muted">📈 ПРОГРЕСС</div>
+  <div class="number">0%</div>
+  <div class="muted">Твоя неделя</div>
+ </div>
+</div>
+
+<h2>🎯 Мои цели</h2>
+<div id="goals">
+ <div class="goal">Выучить английский <span>↗</span></div>
+ <div class="goal">Начать тренировки <span>↗</span></div>
+</div>
+
+<h2>⚡ Задание дня</h2>
+<div class="task">
+ <b>Сделай один шаг к своей цели</b>
+ <p class="muted">Даже маленький прогресс имеет значение.</p>
+ <button onclick="completeTask()">✓ Выполнено</button>
+ <div id="taskStatus" class="muted" style="margin-top:12px"></div>
+</div>
+
+<nav>
+ <button class="active">⌂<br>Главная</button>
+ <button onclick="alert('Цели скоро появятся')">◎<br>Цели</button>
+ <button onclick="alert('Статистика скоро появится')">▥<br>Статистика</button>
+ <button onclick="alert('Профиль скоро появится')">◉<br>Профиль</button>
+</nav>
+
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){
+ tg.ready();
+ tg.expand();
+}
+
+function completeTask(){
+ document.getElementById('taskStatus').textContent='✅ Задание выполнено! Молодец!';
+}
+</script>
+</body>
+</html>
