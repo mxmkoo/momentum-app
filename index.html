@@ -1,19 +1,18 @@
 
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10151d">
 <title>MOMENTUM</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- padding:24px 18px 100px;
- background:#10151d;
- color:#fff;
+ margin:0;padding:24px 18px 100px;
+ background:#10151d;color:#fff;
  font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
 }
 header{display:flex;justify-content:space-between;align-items:center}
@@ -29,10 +28,11 @@ h2{font-size:19px;margin-top:30px}
 .goal{background:#1b2532;padding:17px;border-radius:15px;margin-top:10px}
 .goal span{color:#65dfa7;float:right}
 .task{background:linear-gradient(135deg,#203e36,#1b2532);padding:20px;border-radius:18px;margin-top:15px}
-button{border:0;border-radius:12px;padding:13px;background:#65dfa7;color:#102019;font-weight:bold;width:100%;margin-top:15px;font-size:15px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#171e28;display:flex;justify-content:space-around;padding:17px 5px}
-nav button{background:none;color:#8995a5;width:auto;margin:0;padding:5px}
+button{border:0;border-radius:12px;padding:13px;background:#65dfa7;color:#102019;font-weight:bold;width:100%;margin-top:15px;font-size:15px;cursor:pointer}
+nav{position:fixed;bottom:0;left:0;right:0;background:#171e28;display:flex;justify-content:space-around;padding:12px 5px 20px}
+nav button{background:none;color:#8995a5;width:auto;margin:0;padding:5px;font-size:12px}
 nav button.active{color:#65dfa7}
+.goal button{width:auto;padding:7px 12px;font-size:12px;margin-top:10px}
 </style>
 </head>
 
@@ -42,41 +42,51 @@ nav button.active{color:#65dfa7}
  <div class="pro">✦ PREMIUM</div>
 </header>
 
-<h1>Твой день. Твои цели.</h1>
-<div class="sub">Каждый день — шаг вперёд.</div>
+<h1>Твій день. Твої цілі.</h1>
+<div class="sub">Кожен день — крок уперед.</div>
 
 <div class="stats">
  <div class="card">
-  <div class="muted">🔥 ТВОЯ СЕРИЯ</div>
-  <div class="number" id="streak">0 дней</div>
-  <div class="muted">Продолжай в том же духе</div>
+  <div class="muted">🔥 ТВОЯ СЕРІЯ</div>
+  <div class="number" id="streak">0 днів</div>
+  <div class="muted">Продовжуй у тому ж дусі</div>
  </div>
  <div class="card">
-  <div class="muted">📈 ПРОГРЕСС</div>
-  <div class="number">0%</div>
-  <div class="muted">Твоя неделя</div>
+  <div class="muted">📈 ПРОГРЕС</div>
+  <div class="number" id="progress">0%</div>
+  <div class="muted">Твій тиждень</div>
  </div>
 </div>
 
-<h2>🎯 Мои цели</h2>
-<div id="goals">
- <div class="goal">Выучить английский <span>↗</span></div>
- <div class="goal">Начать тренировки <span>↗</span></div>
+<h2>🎯 Мої цілі</h2>
+<div id="goals"></div>
+
+<div class="card" style="margin-top:15px">
+ <input id="goalInput" placeholder="Наприклад: Вивчити англійську"
+ style="width:100%;padding:13px;border-radius:10px;border:0;background:#10151d;color:white">
+ <button onclick="addGoal()">+ Додати ціль</button>
 </div>
 
-<h2>⚡ Задание дня</h2>
+<h2>⚡ Завдання дня</h2>
 <div class="task">
- <b>Сделай один шаг к своей цели</b>
- <p class="muted">Даже маленький прогресс имеет значение.</p>
- <button onclick="completeTask()">✓ Выполнено</button>
+ <b>Зроби один крок до своєї цілі</b>
+ <p class="muted">Навіть маленький прогрес має значення.</p>
+ <button id="taskButton" onclick="completeTask()">✓ Виконано</button>
  <div id="taskStatus" class="muted" style="margin-top:12px"></div>
 </div>
 
+<h2>📊 Моя активність</h2>
+<div class="card">
+ <div class="muted">ВИКОНАНО ЦІЛЕЙ</div>
+ <div class="number" id="completedCount">0</div>
+ <div class="muted">Кожен крок наближає тебе до результату.</div>
+</div>
+
 <nav>
- <button class="active">⌂<br>Главная</button>
- <button onclick="alert('Цели скоро появятся')">◎<br>Цели</button>
- <button onclick="alert('Статистика скоро появится')">▥<br>Статистика</button>
- <button onclick="alert('Профиль скоро появится')">◉<br>Профиль</button>
+ <button class="active" onclick="showHome(this)">⌂<br>Головна</button>
+ <button onclick="showGoals(this)">◎<br>Цілі</button>
+ <button onclick="showStats(this)">▥<br>Статистика</button>
+ <button onclick="showProfile(this)">◉<br>Профіль</button>
 </nav>
 
 <script>
@@ -86,9 +96,81 @@ if(tg){
  tg.expand();
 }
 
-function completeTask(){
- document.getElementById('taskStatus').textContent='✅ Задание выполнено! Молодец!';
+let goals=JSON.parse(localStorage.getItem('momentum_goals')||'[]');
+let taskDone=localStorage.getItem('momentum_task')===new Date().toDateString();
+
+function save(){
+ localStorage.setItem('momentum_goals',JSON.stringify(goals));
+ renderGoals();
 }
+
+function addGoal(){
+ const input=document.getElementById('goalInput');
+ const title=input.value.trim();
+ if(!title)return;
+ goals.push({title,done:false});
+ input.value='';
+ save();
+}
+
+function completeGoal(index){
+ goals[index].done=!goals[index].done;
+ save();
+}
+
+function deleteGoal(index){
+ goals.splice(index,1);
+ save();
+}
+
+function renderGoals(){
+ const box=document.getElementById('goals');
+ box.innerHTML='';
+ goals.forEach((goal,index)=>{
+  const item=document.createElement('div');
+  item.className='goal';
+  const title=document.createElement('div');
+  title.textContent=goal.title;
+  if(goal.done)title.style.textDecoration='line-through';
+  const complete=document.createElement('button');
+  complete.textContent=goal.done?'↩ Повернути':'✓ Виконано';
+  complete.onclick=()=>completeGoal(index);
+  const remove=document.createElement('button');
+  remove.textContent='Видалити';
+  remove.style.background='#344052';
+  remove.style.color='white';
+  remove.style.marginLeft='8px';
+  remove.onclick=()=>deleteGoal(index);
+  item.append(title,complete,remove);
+  box.appendChild(item);
+ });
+ document.getElementById('completedCount').textContent=goals.filter(g=>g.done).length;
+ const percent=goals.length?Math.round(goals.filter(g=>g.done).length/goals.length*100):0;
+ document.getElementById('progress').textContent=percent+'%';
+}
+
+function completeTask(){
+ taskDone=true;
+ localStorage.setItem('momentum_task',new Date().toDateString());
+ document.getElementById('taskStatus').textContent='✅ Завдання виконано! Молодець!';
+ document.getElementById('taskButton').textContent='✓ Уже виконано';
+}
+
+function showHome(btn){setActive(btn);window.scrollTo(0,0)}
+function showGoals(btn){setActive(btn);document.getElementById('goals').scrollIntoView({behavior:'smooth'})}
+function showStats(btn){setActive(btn);document.getElementById('completedCount').scrollIntoView({behavior:'smooth'})}
+function showProfile(btn){setActive(btn);alert('Профіль MOMENTUM — скоро!')}
+function setActive(btn){
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+}
+
+if(taskDone){
+ document.getElementById('taskStatus').textContent='✅ Завдання вже виконано сьогодні!';
+ document.getElementById('taskButton').textContent='✓ Уже виконано';
+}
+
+renderGoals();
 </script>
 </body>
 </html>
